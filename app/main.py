@@ -4,11 +4,33 @@ import subprocess
 
 import zendriver as zd
 
+DEFAULT_BROWSER_ARGS = (
+    "--enable-features=UseOzonePlatform",
+    "--ozone-platform=wayland",
+)
+FALSE_VALUES = {"0", "false", "no", "off"}
+
+
+def get_browser_args() -> list[str]:
+    raw_args = os.environ.get("ZENDRIVER_BROWSER_ARGS")
+    if raw_args is None:
+        return list(DEFAULT_BROWSER_ARGS)
+    if not raw_args.strip():
+        return []
+    return [arg.strip() for arg in raw_args.split(",") if arg.strip()]
+
+
+def get_browser_sandbox() -> bool:
+    raw_sandbox = os.environ.get("ZENDRIVER_SANDBOX")
+    if raw_sandbox is None:
+        return True
+    return raw_sandbox.strip().lower() not in FALSE_VALUES
+
 
 async def start_browser() -> zd.Browser:
     browser = await zd.start(
-        # use wayland for rendering instead of default X11 backend
-        browser_args=["--enable-features=UseOzonePlatform", "--ozone-platform=wayland"],
+        browser_args=get_browser_args(),
+        sandbox=get_browser_sandbox(),
     )
     return browser
 

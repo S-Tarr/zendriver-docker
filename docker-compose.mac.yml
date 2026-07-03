@@ -1,0 +1,9 @@
+services:
+  app:
+    platform: linux/arm64
+    build:
+      args:
+        PYTHON_VERSION: "3.13"
+    environment:
+      - RENDER_GROUP_GID=
+      - ZENDRIVER_SANDBOX=false

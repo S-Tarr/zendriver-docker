@@ -1,4 +1,7 @@
 services:
   app:
+    environment:
+      - RENDER_GROUP_GID=107 # replace with GID of the group which owns the /dev/dri/renderD128 device
     devices:
+      - /dev/dri
       - /dev/kfd

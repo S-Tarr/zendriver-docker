@@ -2,13 +2,13 @@
 
 **Run [Zendriver](https://github.com/stephanlensky/zendriver) in a virtual display from a Docker container! Includes VNC support for easy debugging.**
 
-This repository demonstrates running [Zendriver](https://github.com/stephanlensky/zendriver) in a graphical Wayland session under Docker. This allows for automating a real, GPU-accelerated Chrome browser (not headless) in a Docker container with 0 dependendencies on X11 or Wayland on your host machine.
+This repository demonstrates running [Zendriver](https://github.com/stephanlensky/zendriver) in a graphical Wayland session under Docker. This allows for automating a real Chrome/Chromium browser (not headless) in a Docker container with 0 dependencies on X11 or Wayland on your host machine.
 
 This deployment method is ideal for running Zendriver on a headless server, as it allows Chrome to run on an entirely virtual display, accessible via VNC, and does not require any existing graphical session on the host.
 
-Based on [`stephanlensky/swayvnc-chrome`](https://github.com/stephanlensky/swayvnc-chrome).
+Based on [`stephanlensky/swayvnc-chrome`](https://github.com/stephanlensky/swayvnc-chrome), with a local multi-architecture base image build so Apple Silicon can run natively.
 
-**Linux-only.**
+Linux GPU acceleration is supported, including AMD/Intel and Nvidia configurations. Apple Silicon Macs are supported without GPU acceleration using native ARM64 Chromium.
 
 ## How to use this repository
 
@@ -22,10 +22,21 @@ After forking or cloning the repository, you may need to adjust the configuratio
 
 ### Prerequisites
 
-- **You are running some variant of Linux on your host machine.** Mac may also work, but I am not able to test. Windows will not work without additional modification.
-- Make sure your system has a GPU available (integrated or dedicated) and that you have the latest firmware and drivers installed!
+- Linux with a supported GPU, firmware, and drivers installed if you want GPU acceleration.
+- An Apple Silicon Mac with Docker Desktop if you want to run without GPU acceleration.
+- Windows will not work without additional modification.
 
 ### Instructions
+
+#### Apple Silicon Mac
+
+Run the demo app with the macOS override file:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.mac.yml up --build app
+```
+
+The macOS override forces the container to `linux/arm64`, clears the Linux render group configuration, and disables Chromium's sandbox for Docker Desktop compatibility. The image uses Debian's native ARM64 Chromium package because Google Chrome for Linux is published only for AMD64.
 
 #### AMD/Intel GPU
 
@@ -49,17 +60,17 @@ After forking or cloning the repository, you may need to adjust the configuratio
 
    On my Debian system, this file is owned by the `render` group, which has a GID of 107.
 
-3. In [`docker-compose.yml`](https://github.com/stephanlensky/zendriver-docker/blob/main/docker-compose.yml), under `environment`, update `RENDER_GROUP_GID=107` to the GID you found in step 2.
+3. In [`docker-compose.linux.yml`](https://github.com/stephanlensky/zendriver-docker/blob/main/docker-compose.linux.yml), under `environment`, update `RENDER_GROUP_GID=107` to the GID you found in step 2.
 
 After making this change, you should be able to run the demo app with
 
-```
-docker compose up --build app
+```sh
+docker compose -f docker-compose.yml -f docker-compose.linux.yml up --build app
 ```
 
 For AMD GPUs, make sure to use the [`docker-compose.amd.yml`](https://github.com/stephanlensky/zendriver-docker/blob/main/docker-compose.amd.yml) overrides file:
 
-```
+```sh
 docker compose -f docker-compose.yml -f docker-compose.amd.yml up --build app
 ```
 
@@ -113,10 +124,10 @@ The project is fully built with Docker, so this is not technically necessary, bu
 
 ### Running the app
 
-After completing the [First-time setup](#first-time-setup), start the app with [Docker Compose](https://docs.docker.com/compose/).
+After completing the [First-time setup](#first-time-setup), start the app with the Docker Compose command for your host:
 
-```
-docker compose up --build app
+```sh
+docker compose -f docker-compose.yml -f docker-compose.mac.yml up --build app
 ```
 
 This will automatically launch a VNC server which can be used to monitor or debug the running browser instance. To connect to it, use a VNC client (such as [RealVNC](https://www.realvnc.com/en/connect/download/viewer/) for Windows) and connect to `localhost:5910` using the credentials defined in [`docker-compose.yml`](https://github.com/stephanlensky/zendriver-docker/blob/main/docker-compose.yml).
